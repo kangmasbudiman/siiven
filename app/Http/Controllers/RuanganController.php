@@ -142,4 +142,10 @@ class RuanganController extends Controller
             return redirect()->route('ruangan.index')->with('error', '❌ Gagal menghapus ruangan: ' . $e->getMessage());
         }
     }
+
+    public function printBarcode($id)
+    {
+        $ruangan = Ruangan::findOrFail($id);
+        return view('ruangan.print_barcode', compact('ruangan'));
+    }
 }

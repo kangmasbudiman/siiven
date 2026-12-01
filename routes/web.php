@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function ()
 							{
 								Route::get('/', 'RuanganController@index')->name('index');
 								Route::post('/store', 'RuanganController@store')->name('store');
+								Route::get('/{id}/barcode', 'RuanganController@printBarcode')->name('barcode');
 								Route::put('/{id}', 'RuanganController@update')->name('update');
 								Route::delete('/{ruangan}/destroy', 'RuanganController@destroy')->name('destroy');
 							});
@@ -531,6 +532,13 @@ Route::prefix('/public/perawatan')->name('public.perawatan.')->group(function ()
 	Route::get('/scan', 'PublicPerawatanController@scan')->name('scan');
 	Route::post('/lookup', 'PublicPerawatanController@lookup')->name('lookup');
 	Route::get('/stock/{stockId}', 'PublicPerawatanController@show')->name('show');
+});
+
+// Public: Scan barcode ruangan untuk lihat daftar inventaris (read-only, tanpa login)
+Route::prefix('/public/ruangan')->name('public.ruangan.')->group(function () {
+	Route::get('/scan', 'PublicRuanganController@scan')->name('scan');
+	Route::post('/lookup', 'PublicRuanganController@lookup')->name('lookup');
+	Route::get('/{ruangan}', 'PublicRuanganController@show')->name('show');
 });
 
 // API: cek jumlah pending approval (untuk polling notifikasi suara)

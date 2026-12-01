@@ -71,6 +71,9 @@
                                         </td>
                                         <td class="text-center">
                                             <div class="btn-group btn-group-sm">
+                                                <a href="{{ route('ruangan.barcode', $ruangan->id) }}" class="btn btn-secondary btn-sm" title="Cetak Barcode Ruangan" target="_blank">
+                                                    <i class="fas fa-qrcode"></i>
+                                                </a>
                                                 <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal"
                                                     data-bs-target="#editRuanganModal" data-id="{{ $ruangan->id }}"
                                                     data-kode_ruangan="{{ $ruangan->kode_ruangan }}"

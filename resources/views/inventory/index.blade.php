@@ -69,6 +69,19 @@
 
                                         <td class="text-center">
                                             <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-success btn-sm btn-add-unit"
+                                                    data-barang_id="{{ $inventory->barang_id }}"
+                                                    data-kondisi_id="{{ $inventory->kondisi_id }}"
+                                                    data-harga="{{ $inventory->harga }}"
+                                                    data-tanggal-pembelian="{{ $inventory->tanggalPembelian }}"
+                                                    data-tanggal-penerimaan="{{ $inventory->tanggalPenerimaan }}"
+                                                    data-merk="{{ $inventory->merk }}"
+                                                    data-type="{{ $inventory->type }}"
+                                                    data-kondisi-pembelian="{{ $inventory->kondisiPembelian }}"
+                                                    data-keterangan="{{ $inventory->keterangan }}"
+                                                    title="Tambah Unit Lagi">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
                                                 <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal"
                                                     data-bs-target="#editInventoryModal" data-id="{{ $inventory->id }}"
                                                     data-barang_id="{{ $inventory->barang_id }}"
@@ -312,6 +325,7 @@
                         <div class="mb-3">
                             <label for="nomorSeri" class="form-label">Nomor Seri</label>
                             <input type="text" class="form-control" id="nomorSeri" name="nomorSeri" >
+                            <small id="nomorSeriBulkHint" class="text-warning d-none">Jika Jumlah Unit &gt; 1, kosongkan Nomor Seri lalu isi per unit lewat Edit.</small>
                         </div>
                         <div class="mb-3">
                             <label for="kondisiPembelian" class="form-label">Kondisi Pembelian</label>
@@ -556,6 +570,40 @@
                 }
             });
 
+            const jumlahInput = document.getElementById('jumlah');
+            const nomorSeriInput = document.getElementById('nomorSeri');
+            const nomorSeriHint = document.getElementById('nomorSeriBulkHint');
+
+            function syncNomorSeriHint() {
+                const bulk = parseInt(jumlahInput.value || '1', 10) > 1;
+                nomorSeriHint.classList.toggle('d-none', !bulk);
+            }
+
+            jumlahInput.addEventListener('input', syncNomorSeriHint);
+            syncNomorSeriHint();
+
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest('.btn-add-unit');
+                if (!btn) return;
+
+                if (createBarangSelect) {
+                    createBarangSelect.setValue(String(btn.dataset.barang_id || ''));
+                }
+                document.getElementById('kondisi').value = btn.dataset.kondisi_id || '';
+                document.getElementById('harga').value = btn.dataset.harga || '';
+                document.getElementById('tanggalPembelian').value = btn.dataset.tanggalPembelian || '';
+                document.getElementById('tanggalPenerimaan').value = btn.dataset.tanggalPenerimaan || '';
+                document.getElementById('merk').value = btn.dataset.merk || '';
+                document.getElementById('type').value = btn.dataset.type || '';
+                document.getElementById('kondisiPembelian').value = btn.dataset.kondisiPembelian || '';
+                document.getElementById('keterangan').value = btn.dataset.keterangan || '';
+                jumlahInput.value = 1;
+                nomorSeriInput.value = '';
+                syncNomorSeriHint();
+
+                const modalEl = document.getElementById('createInventoryModal');
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            });
         });
     </script>
 @endpush

@@ -80,10 +80,10 @@ class LaporaninventarisController extends Controller
 }
 
 
-        public function exel(Request $request)
+        public function excel(Request $request)
     {
         return \Excel::download(
-            new \App\Exports\StokBarangExport($request),
+            new \App\Exports\StokBarangExport($this->stokQuery($request)->get()),
             'laporan-stok.xlsx'
         );
     }
@@ -143,7 +143,20 @@ class LaporaninventarisController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $validated = $request->validate([
+            'nomorInventaris' => 'nullable|string|max:255',
+            'nomorSeri' => 'nullable|string|max:255',
+            'tanggalPembelian' => 'nullable|date',
+            'tanggalPenerimaan' => 'nullable|date',
+            'kondisi_id' => 'nullable|exists:kondisis,id',
+            'jumlah' => 'required|integer|min:0',
+            'harga' => 'nullable|numeric|min:0',
+            'keterangan' => 'nullable|string',
+        ]);
+
+        StockBarang::findOrFail($id)->update($validated);
+
+        return redirect()->route('laporan.index')->with('success', 'Data inventaris berhasil diperbarui.');
     }
 
     /**

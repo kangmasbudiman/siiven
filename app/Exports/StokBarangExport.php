@@ -2,20 +2,18 @@
 
 namespace App\Exports;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Illuminate\Http\Request;
 
 class StokBarangExport implements FromCollection
 {
-    protected $request;
+    protected $data;
 
-    public function __construct(Request $request)
+    public function __construct($data)
     {
-        $this->request = $request;
+        $this->data = $data;
     }
 
     public function collection()
     {
-        return StokBarang::with(['barang','ruangan','kondisi'])->get();
+        return $this->data;
     }
 }
-

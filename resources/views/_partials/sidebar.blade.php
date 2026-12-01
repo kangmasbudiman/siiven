@@ -39,7 +39,7 @@
 
                 @can('isAdminGudang')
                     <li
-                        class="menu-item-has-children dropdown {{ active('stuff', 'group', 'active') }} {{ active('rack', 'group', 'active') }} {{ active('distributor', 'group', 'active') }} {{ active('category', 'group', 'active') }} {{ active('barcode', 'group', 'active') }}">
+                        class="menu-item-has-children dropdown {{ active('stuff', 'group', 'active') }} {{ active('rack', 'group', 'active') }} {{ active('distributor', 'group', 'active') }} {{ active('category', 'group', 'active') }} {{ active('barcode', 'group', 'active') }} {{ active('barang', 'group', 'active') }}">
                         <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                             <i class="menu-icon fa fa-table"></i>
                             Master Data
@@ -65,6 +65,11 @@
                                 <a href="{{ route('kategori.index') }}">Kategori Barang</a>
                             </li>
 
+                             <li>
+                                <i class="menu-icon fa fa-cube"></i>
+                                <a href="{{ route('barang.index') }}">Data Barang</a>
+                            </li>
+
                         </ul>
                     </li>
                 @endcan
@@ -87,10 +92,6 @@
                                 <a href="{{ route('inventory.index') }}">Inventory Ruangan</a>
                             </li>
 
-                            <li>
-                                @can('isAdmin')
-                                </li>
-                            @endcan
                         </ul>
                     </li>
                 @endcan

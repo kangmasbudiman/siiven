@@ -23,7 +23,8 @@
                                 <i class="fa fa-file-pdf me-1"></i> PDF
                             </a>
 
-                            <a href="{{ route('laporan.excel') }}" class="btn btn-outline-success btn-sm">
+                            <a href="{{ route('laporan.excel') }}{{ request()->getQueryString() ? '?' . request()->getQueryString() : '' }}"
+                                class="btn btn-outline-success btn-sm">
                                 <i class="fa fa-file-excel me-1"></i> Excel
                             </a>
                         </div>
@@ -83,6 +84,23 @@
                     </div>
                     <div class="card-body">
 
+                        @if (session('success'))
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ session('success') }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                    aria-label="Tutup"></button>
+                            </div>
+                        @endif
+
+                        @if ($errors->any())
+                            <div class="alert alert-danger" role="alert">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
                         <table id="ruangan-table" class="table table-bordered table-striped">
                             <thead>
@@ -123,20 +141,22 @@
                                         <td>{{ $item->barang->satuan }}</td>
                                         <td>{{ $item->keterangan }}</td>
 
-                                        </td>
-
-
                                         <td class="text-center">
-                                            <div class="btn-group btn-group-sm">
-                                                <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal"
-                                                    data-bs-target="#editKondisiModal" data-id="{{ $item->id }}"
-                                                    data-nama_barang="{{ $item->nama_barang }}"
-                                                    data-keterangan="{{ $item->keterangan }}"
-                                                    data-is_active="{{ $item->is_active }}" title="Lihat">
-                                                    <i class="fas fa-edit"></i>
-                                                </button>
-
-                                            </div>
+                                            <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal"
+                                                data-bs-target="#editLaporanModal" data-id="{{ $item->id }}"
+                                                data-nama-barang="{{ $item->barang->nama_barang }}"
+                                                data-nama-ruangan="{{ $item->ruangan->nama_ruangan }}"
+                                                data-nomor-inventaris="{{ $item->nomorInventaris }}"
+                                                data-tanggal-pembelian="{{ $item->tanggalPembelian }}"
+                                                data-tanggal-penerimaan="{{ $item->tanggalPenerimaan }}"
+                                                data-nomor-seri="{{ $item->nomorSeri }}"
+                                                data-kondisi-id="{{ $item->kondisi_id }}"
+                                                data-jumlah="{{ $item->jumlah }}" data-harga="{{ $item->harga }}"
+                                                data-keterangan="{{ $item->keterangan }}"
+                                                title="Edit data inventaris"
+                                                aria-label="Edit data inventaris {{ $item->barang->nama_barang }}">
+                                                <i class="fas fa-edit" aria-hidden="true"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -148,56 +168,79 @@
         </div>
     </div>
 
-
-
-
+    <!-- Modal Edit Data Inventaris -->
+    <div class="modal fade" id="editLaporanModal" tabindex="-1" aria-labelledby="editLaporanModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="editLaporanForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editLaporanModalLabel">Edit Data Inventaris</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted mb-3" id="editLaporanInfo"></p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="edit_nomor_inventaris" class="form-label">Nomor Inventaris</label>
+                                <input type="text" class="form-control" id="edit_nomor_inventaris"
+                                    name="nomorInventaris">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_nomor_seri" class="form-label">Nomor Seri</label>
+                                <input type="text" class="form-control" id="edit_nomor_seri" name="nomorSeri">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_tanggal_pembelian" class="form-label">Tanggal Pembelian</label>
+                                <input type="date" class="form-control" id="edit_tanggal_pembelian"
+                                    name="tanggalPembelian">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_tanggal_penerimaan" class="form-label">Tanggal Penerimaan</label>
+                                <input type="date" class="form-control" id="edit_tanggal_penerimaan"
+                                    name="tanggalPenerimaan">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_kondisi_id" class="form-label">Kondisi Barang</label>
+                                <select class="form-control" id="edit_kondisi_id" name="kondisi_id">
+                                    @foreach ($kondisis as $kondisi)
+                                        <option value="{{ $kondisi->id }}">{{ $kondisi->nama_kondisi }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_jumlah" class="form-label">Jumlah</label>
+                                <input type="number" class="form-control" id="edit_jumlah" name="jumlah" min="0"
+                                    required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_harga" class="form-label">Harga</label>
+                                <input type="number" class="form-control" id="edit_harga" name="harga" min="0"
+                                    step="1">
+                            </div>
+                            <div class="col-12">
+                                <label for="edit_keterangan" class="form-label">Keterangan</label>
+                                <textarea class="form-control" id="edit_keterangan" name="keterangan"
+                                    rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-
-
-
-
-    </div>
-
-
-
-
-
-
-
-
 
 @endsection
 
 @push('scripts')
     <script>
-        $(document).ready(function() {
-            console.log('✅ Document ready - Initializing DataTables...');
-
-            // Debug: Cek apakah jQuery terload
-            if (typeof $ === 'undefined') {
-                console.error('❌ jQuery tidak terload!');
-                $('#debug-info').removeClass('d-none');
-                $('#debug-content').html('jQuery tidak terload!');
-                return;
-            }
-
-            // Debug: Cek apakah DataTables terload
-            if (typeof $.fn.dataTable === 'undefined') {
-                console.error('❌ DataTables tidak terload!');
-                $('#debug-info').removeClass('d-none');
-                $('#debug-content').html('DataTables library tidak terload!');
-                return;
-            }
-
-            // Debug: Cek apakah table exist
-            if ($('#ruangan-table').length === 0) {
-                console.error('❌ Table #ruangan-table tidak ditemukan!');
-                $('#debug-info').removeClass('d-none');
-                $('#debug-content').html('Table dengan ID ruangan-table tidak ditemukan!');
-                return;
-            }
-
-            // CONFIGURASI PALING SIMPLE - HANYA FITUR DASAR
+        $(document).ready(function () {
             try {
                 var table = $('#ruangan-table').DataTable({
                     // Fitur dasar
@@ -233,82 +276,29 @@
                         '<"row"<"col-sm-12"tr>>' +
                         '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>'
                 });
-
-
-
-                // Test: Cek apakah pagination ada
-                setTimeout(function() {
-                    var paginationElement = $('.dataTables_paginate');
-                    if (paginationElement.length > 0) {
-                        console.log('✅ Pagination element ditemukan');
-                    } else {
-                        console.error('❌ Pagination element tidak ditemukan');
-                    }
-                }, 1000);
-
             } catch (error) {
-                console.error('❌ Error inisialisasi DataTables:', error);
-                $('#debug-info').removeClass('d-none');
-                $('#debug-content').html('Error: ' + error.message);
+                console.error('Gagal inisialisasi DataTables:', error);
             }
-
         });
 
-        // Fungsi konfirmasi
-        function confirmDelete(event, shiftName) {
-            event.preventDefault();
-            const form = event.target.closest('form');
+        const laporanUpdateUrl = '{{ url('/laporan') }}';
 
-            Swal.fire({
-                title: 'Hapus Kondisi?',
-                text: `Apakah Anda yakin ingin menghapus kondisi "${shiftName}"?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Ya, Hapus!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Kirim form secara otomatis ke controller
-                    form.submit();
-
-                }
-            });
-        }
-
-
-
-
-        // Handle modal edit
-        $('#editKondisiModal').on('show.bs.modal', function(event) {
-            const button = $(event.relatedTarget); // tombol yang diklik
-
-            const id = button.data('id');
-            const keterangan = button.data('keterangan');
-            const nama_kondisi = button.data('nama_kondisi');
-            const is_active = button.data('is_active');
-
-
-            // Set data ke input form
+        $('#editLaporanModal').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
             const modal = $(this);
-            modal.find('#edit_id').val(id);
-            modal.find('#edit_keterangan').val(keterangan);
-            modal.find('#edit_nama_kondisi').val(nama_kondisi);
 
-
-            // RESET dulu (penting)
-            modal.find('#edit_is_active').prop('checked', false);
-
-            // Jika is_active = 1 → checkbox dicentang
-            if (parseInt(is_active) === 1) {
-                modal.find('#edit_is_active').prop('checked', true);
-            }
-
-            // Ganti action form supaya mengarah ke route update
-            const updateUrl = `/kondisi/${id}`; // pastikan route update kamu: Route::put('/shift/{id}', ...)
-            modal.find('#editKondisiForm').attr('action', updateUrl);
-
+            modal.find('#editLaporanInfo').text(
+                button.data('nama-ruangan') + ' / ' + button.data('nama-barang')
+            );
+            modal.find('#edit_nomor_inventaris').val(button.data('nomor-inventaris') || '');
+            modal.find('#edit_nomor_seri').val(button.data('nomor-seri') || '');
+            modal.find('#edit_tanggal_pembelian').val(button.data('tanggal-pembelian') || '');
+            modal.find('#edit_tanggal_penerimaan').val(button.data('tanggal-penerimaan') || '');
+            modal.find('#edit_kondisi_id').val(button.data('kondisi-id') || '');
+            modal.find('#edit_jumlah').val(button.data('jumlah') ?? 0);
+            modal.find('#edit_harga').val(button.data('harga') ?? 0);
+            modal.find('#edit_keterangan').val(button.data('keterangan') || '');
+            modal.find('#editLaporanForm').attr('action', laporanUpdateUrl + '/' + button.data('id'));
         });
     </script>
 @endpush

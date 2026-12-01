@@ -86,6 +86,7 @@
                             @endphp
                             <div class="col-12 col-sm-6 col-md-4 mb-3">
                                 <div class="border p-3 bg-white text-center label-box" style="page-break-inside: avoid;">
+                                    <img src="{{ asset('logo.png') }}" alt="Logo RS" style="height:40px; width:auto; margin-bottom:4px;">
                                     <div class="small font-weight-bold text-uppercase mb-2">{{ site('nama_toko') }}</div>
                                     <div class="d-flex justify-content-around align-items-stretch mb-2">
                                         <div class="text-center qr-frame">

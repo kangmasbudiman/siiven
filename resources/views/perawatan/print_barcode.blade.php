@@ -29,8 +29,8 @@
 
             <div class="d-inline-block border p-4 bg-white" id="label-area" style="max-width:380px;">
                 <div class="text-center mb-2">
-                    <strong>{{ strtoupper(site('nama_toko')) }}</strong>
-                    <div><small>Rumah Sakit</small></div>
+                    <img src="{{ asset('logo.png') }}" alt="Logo RS" style="height:56px; width:auto; margin-bottom:4px;">
+                    <div><strong>{{ strtoupper(site('nama_toko')) }}</strong></div>
                 </div>
 
                 <div class="row text-center mb-3">

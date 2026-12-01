@@ -79,9 +79,7 @@
                                 @continue
                             @endif
                             @php
-                                $appUrl = config('app.url', '');
-                                $isLocal = empty($appUrl) || stripos($appUrl, 'localhost') !== false || strpos($appUrl, '127.0.0.1') !== false;
-                                $base = $isLocal ? request()->getSchemeAndHttpHost() : rtrim($appUrl, '/');
+                                $base = rtrim(request()->getSchemeAndHttpHost(), '/');
                                 $urlPublik = $base . '/public/perawatan/scan?code=' . urlencode($kodeInv);
                             @endphp
                             <div class="col-12 col-sm-6 col-md-4 mb-3">

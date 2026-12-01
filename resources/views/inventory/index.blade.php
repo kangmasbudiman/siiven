@@ -150,8 +150,9 @@
 
                         <!-- Jumlah -->
                         <div class="mb-3">
-                            <label for="edit_jumlah" class="form-label">Jumlah</label>
-                            <input type="number" class="form-control" id="edit_jumlah" name="jumlah" required>
+                            <label for="edit_jumlah" class="form-label">Jumlah (unit)</label>
+                            <input type="number" class="form-control" id="edit_jumlah" name="jumlah" min="1" max="1" required readonly>
+                            <small class="text-muted">Satu baris merepresentasikan satu unit fisik.</small>
                         </div>
 
 
@@ -275,8 +276,9 @@
 
                         </div>
                         <div class="mb-3">
-                            <label for="jumlah" class="form-label">Jumlah</label>
-                            <input type="number" class="form-control" id="jumlah" name="jumlah" required>
+                            <label for="jumlah" class="form-label">Jumlah Unit</label>
+                            <input type="number" class="form-control" id="jumlah" name="jumlah" min="1" value="1" required>
+                            <small class="text-muted">Sistem akan membuat nomor inventaris unik per unit (contoh: ...-01, ...-02).</small>
                         </div>
                         <div class="mb-3">
                             <label for="kondisi" class="form-label">Kondisi</label>

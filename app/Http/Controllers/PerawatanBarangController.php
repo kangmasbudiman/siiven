@@ -61,6 +61,13 @@ class PerawatanBarangController extends Controller
                 ->where('nomorInventaris', $code)
                 ->first();
 
+            if (!$stock) {
+                $stock = StockBarang::with(['barang', 'ruangan'])
+                    ->where('nomorInventaris', 'like', $code . '-%')
+                    ->orderBy('id')
+                    ->first();
+            }
+
             if ($stock) {
                 return redirect()->route('perawatan.create', $stock->id);
             }
@@ -85,6 +92,13 @@ class PerawatanBarangController extends Controller
             ->first();
 
         if (!$stock) {
+            $stock = StockBarang::with(['barang', 'ruangan'])
+                ->where('nomorInventaris', 'like', $code . '-%')
+                ->orderBy('id')
+                ->first();
+        }
+
+        if (!$stock) {
             return redirect()->route('perawatan.scan')
                 ->with('error', "Nomor inventaris \"{$code}\" tidak ditemukan.")
                 ->withInput();
@@ -104,9 +118,12 @@ class PerawatanBarangController extends Controller
             ->limit(10)
             ->get();
 
+        $kondisis = \App\Models\Kondisis::orderBy('nama_kondisi')->get();
+
         return view('perawatan.create', [
             'stock'   => $stock,
             'riwayat' => $riwayat,
+            'kondisis' => $kondisis,
         ]);
     }
 
@@ -119,6 +136,7 @@ class PerawatanBarangController extends Controller
             'jam'             => 'required|date_format:H:i',
             'jenis_perawatan' => 'required|in:pembersihan,preventive,corrective,kalibrasi,lainnya',
             'status'          => 'required|in:selesai,pending,bermasalah',
+            'kondisi_id'      => 'required|exists:kondisis,id',
             'keterangan'      => 'nullable|string|max:2000',
             'foto_sebelum'    => 'nullable|image|max:5120',
             'foto_sesudah'    => 'nullable|image|max:5120',
@@ -131,6 +149,8 @@ class PerawatanBarangController extends Controller
             'foto_sesudah.max'     => 'Ukuran foto sesudah maksimal 5MB.',
         ]);
 
+        $kondisiId = $request->input('kondisi_id') ?: $stock->kondisi_id;
+
         $data = [
             'stock_barang_id' => $stock->id,
             'teknisi_id'      => Auth::user()->idUser,
@@ -138,6 +158,7 @@ class PerawatanBarangController extends Controller
             'jam'             => $validated['jam'],
             'jenis_perawatan' => $validated['jenis_perawatan'],
             'status'          => $validated['status'],
+            'kondisi_id'      => $kondisiId,
             'keterangan'      => $validated['keterangan'] ?? null,
             'ttd_teknisi'     => $this->sanitizeSignature($validated['ttd_teknisi']),
         ];
@@ -152,6 +173,7 @@ class PerawatanBarangController extends Controller
         }
 
         $perawatan = PerawatanBarang::create($data);
+        $stock->update(['kondisi_id' => $kondisiId]);
 
         return redirect()
             ->route('perawatan.show', $perawatan->id)

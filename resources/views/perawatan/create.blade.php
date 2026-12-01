@@ -114,6 +114,18 @@
                                     @endforeach
                                 </select>
                             </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Kondisi Unit Setelah Perawatan <span class="text-danger">*</span></label>
+                                <select name="kondisi_id" class="form-select" required>
+                                    @foreach($kondisis as $kondisi)
+                                        <option value="{{ $kondisi->id }}"
+                                            {{ old('kondisi_id', $stock->kondisi_id) == $kondisi->id ? 'selected' : '' }}>
+                                            {{ $kondisi->nama_kondisi }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="text-muted">Pilih "Rusak" jika unit belum layak pakai.</small>
+                            </div>
 
                             <div class="col-12 mb-3">
                                 <label class="form-label">Keterangan</label>

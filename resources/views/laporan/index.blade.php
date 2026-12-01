@@ -211,9 +211,10 @@
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label for="edit_jumlah" class="form-label">Jumlah</label>
-                                <input type="number" class="form-control" id="edit_jumlah" name="jumlah" min="0"
-                                    required>
+                                <label for="edit_jumlah" class="form-label">Jumlah (unit)</label>
+                                <input type="number" class="form-control" id="edit_jumlah" name="jumlah" min="1" max="1"
+                                    required readonly>
+                                <small class="text-muted">1 baris = 1 unit fisik.</small>
                             </div>
                             <div class="col-md-4">
                                 <label for="edit_harga" class="form-label">Harga</label>

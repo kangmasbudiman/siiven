@@ -149,7 +149,7 @@ class LaporaninventarisController extends Controller
             'tanggalPembelian' => 'nullable|date',
             'tanggalPenerimaan' => 'nullable|date',
             'kondisi_id' => 'nullable|exists:kondisis,id',
-            'jumlah' => 'required|integer|min:0',
+            'jumlah' => 'required|integer|min:1|max:1',
             'harga' => 'nullable|numeric|min:0',
             'keterangan' => 'nullable|string',
         ]);

@@ -165,14 +165,14 @@
                                     <tr data-id="{{ $stok->barang_id }}"
                                         data-nama="{{ $stok->barang->kode_barang }} - {{ $stok->barang->nama_barang }}"
                                         data-satuan="{{ $stok->barang->satuan }}"
-                                        data-stok="{{ $stok->jumlah }}"
+                                        data-stok="{{ $stok->total_stok }}"
                                         data-harga="{{ $stok->harga ?? 0 }}">
                                         <td class="td-kode">{{ $stok->barang->kode_barang }}</td>
                                         <td class="fw-semibold">{{ $stok->barang->nama_barang }}</td>
                                         <td class="text-center">{{ $stok->barang->satuan }}</td>
                                         <td class="text-center">
-                                            <span class="badge {{ $stok->jumlah > 0 ? 'bg-success' : 'bg-secondary' }}">
-                                                {{ $stok->jumlah }}
+                                            <span class="badge {{ $stok->total_stok > 0 ? 'bg-success' : 'bg-secondary' }}">
+                                                {{ $stok->total_stok }}
                                             </span>
                                         </td>
                                         <td class="text-end">

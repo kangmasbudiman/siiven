@@ -115,25 +115,17 @@ class LogistikController extends Controller
                 $kodeTransaksi = $this->generateKodeTransaksi('masuk', $validatedData['tanggal']);
 
                 foreach ($validatedData['items'] as $item) {
-                    $stok = StockBarang::where([
-                        ['barang_id', $item['barang_id']],
-                        ['ruangan_id', $ruangan->id],
-                    ])->lockForUpdate()->first();
+                    $baseNomor = $this->generateNomorInventaris($item['barang_id'], $ruangan->nama_ruangan);
 
-                    if ($stok) {
-                        $stok->update([
-                            'jumlah' => $stok->jumlah + $item['jumlah'],
-                            'harga' => $item['harga_satuan'],
-                        ]);
-                    } else {
+                    for ($i = 1; $i <= (int) $item['jumlah']; $i++) {
                         StockBarang::create([
                             'barang_id' => $item['barang_id'],
                             'ruangan_id' => $ruangan->id,
-                            'jumlah' => $item['jumlah'],
+                            'jumlah' => 1,
                             'kondisi_id' => $kondisiBaikId,
                             'user_id' => auth()->user()->idUser,
                             'harga' => $item['harga_satuan'],
-                            'nomorInventaris' => $this->generateNomorInventaris($item['barang_id'], $ruangan->nama_ruangan),
+                            'nomorInventaris' => StockBarang::nomorUnit($baseNomor, $i),
                             'keterangan' => $validatedData['keterangan'],
                             'tanggalPenerimaan' => $validatedData['tanggal'],
                         ]);
@@ -178,7 +170,8 @@ class LogistikController extends Controller
 
         $stoks = StockBarang::with('barang')
             ->where('ruangan_id', $ruangan->id)
-            ->where('jumlah', '>', 0)
+            ->select('barang_id', DB::raw('COUNT(*) as total_stok'), DB::raw('MAX(harga) as harga'))
+            ->groupBy('barang_id')
             ->get();
 
         $ruangans = Ruangan::where('is_active', '1')
@@ -225,37 +218,37 @@ class LogistikController extends Controller
                 $grandTotal = 0;
 
                 foreach ($validatedData['items'] as $item) {
-                    $stok = StockBarang::where([
-                        ['barang_id', $item['barang_id']],
-                        ['ruangan_id', $ruangan->id],
-                    ])->lockForUpdate()->first();
+                    $stokUnits = StockBarang::with('barang')
+                        ->where([
+                            ['barang_id', $item['barang_id']],
+                            ['ruangan_id', $ruangan->id],
+                        ])
+                        ->orderBy('id')
+                        ->lockForUpdate()
+                        ->limit((int) $item['jumlah'])
+                        ->get();
 
-                    if (!$stok || $stok->jumlah < $item['jumlah']) {
-                        $namaBarang = $stok ? $stok->barang->nama_barang : Barang::find($item['barang_id'])->nama_barang;
-                        $tersedia = $stok ? $stok->jumlah : 0;
+                    if ($stokUnits->count() < (int) $item['jumlah']) {
+                        $namaBarang = $stokUnits->first()
+                            ? $stokUnits->first()->barang->nama_barang
+                            : Barang::find($item['barang_id'])->nama_barang;
+                        $tersedia = StockBarang::where([
+                            ['barang_id', $item['barang_id']],
+                            ['ruangan_id', $ruangan->id],
+                        ])->count();
                         throw ValidationException::withMessages([
                             'items' => 'Stok ' . $namaBarang . ' tidak cukup. Tersedia: ' . $tersedia,
                         ]);
                     }
 
-                    $stok->update(['jumlah' => $stok->jumlah - $item['jumlah']]);
+                    $baseNomorTujuan = $this->generateNomorInventaris($item['barang_id'], $ruanganTujuan->nama_ruangan);
+                    $hargaLedger = (int) ($stokUnits->first()->harga ?? 0);
 
-                    $stokTujuan = StockBarang::where([
-                        ['barang_id', $item['barang_id']],
-                        ['ruangan_id', $ruanganTujuan->id],
-                    ])->lockForUpdate()->first();
-
-                    if ($stokTujuan) {
-                        $stokTujuan->increment('jumlah', $item['jumlah']);
-                    } else {
-                        StockBarang::create([
-                            'barang_id' => $item['barang_id'],
+                    foreach ($stokUnits->values() as $idx => $unit) {
+                        $hargaLedger = (int) ($unit->harga ?? $hargaLedger);
+                        $unit->update([
                             'ruangan_id' => $ruanganTujuan->id,
-                            'jumlah' => $item['jumlah'],
-                            'kondisi_id' => $kondisiBaikId,
-                            'user_id' => auth()->user()->idUser,
-                            'harga' => $stok->harga,
-                            'nomorInventaris' => $this->generateNomorInventaris($item['barang_id'], $ruanganTujuan->nama_ruangan),
+                            'nomorInventaris' => StockBarang::nomorUnit($baseNomorTujuan, $idx + 1),
                             'keterangan' => $validatedData['keterangan'],
                             'tanggalPenerimaan' => $validatedData['tanggal'],
                         ]);
@@ -268,13 +261,13 @@ class LogistikController extends Controller
                         'ruangan_asal_id' => $ruangan->id,
                         'ruangan_tujuan_id' => $ruanganTujuan->id,
                         'jumlah' => $item['jumlah'],
-                        'harga_satuan' => $stok->harga,
+                        'harga_satuan' => $hargaLedger,
                         'user_id' => auth()->user()->idUser,
                         'tanggal' => $validatedData['tanggal'],
                         'keterangan' => $validatedData['keterangan'],
                     ]);
 
-                    $grandTotal += $item['jumlah'] * (int) $stok->harga;
+                    $grandTotal += $item['jumlah'] * $hargaLedger;
                 }
             });
 

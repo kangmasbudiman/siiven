@@ -50,4 +50,17 @@ class StockBarang extends Model
     {
         return $this->belongsTo(User::class, 'user_id', 'idUser');
     }
+
+    public function perawatans()
+    {
+        return $this->hasMany(PerawatanBarang::class, 'stock_barang_id');
+    }
+
+    /**
+     * Nomor inventaris unit: prefix batch + suffix dua digit (-01, -02, ...).
+     */
+    public static function nomorUnit(string $base, int $urutan): string
+    {
+        return $base . '-' . str_pad((string) $urutan, 2, '0', STR_PAD_LEFT);
+    }
 }

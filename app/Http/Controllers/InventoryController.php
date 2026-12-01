@@ -44,20 +44,17 @@ class InventoryController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+        public function store(Request $request)
     {
-
-        $searchBarang = StockBarang::where([['barang_id', $request->barang_id], ['ruangan_id', auth()->user()->ruangan_id]])->first();
-        if($searchBarang == null){
-        // Ambil user_id dari user yang sedang login
         $ruangan_id = auth()->user()->ruangan_id;
-        $namaRuangan = Ruangan::where('id', $ruangan_id)->first()->nama_ruangan;
-              try {
+        $namaRuangan = Ruangan::where('id', $ruangan_id)->value('nama_ruangan');
+
+        try {
             $validatedData = $request->validate([
                 'barang_id' => 'required|integer',
                 'harga' => 'required|integer',
                 'kondisi_id' => 'required|integer',
-                'jumlah' => 'required|integer',
+                'jumlah' => 'required|integer|min:1',
                 'keterangan' => 'nullable|string|max:255',
                 'tanggalPembelian' => 'nullable|date',
                 'merk' => 'nullable|string|max:255',
@@ -66,25 +63,23 @@ class InventoryController extends Controller
                 'kondisiPembelian' => 'nullable|string|max:255',
                 'tanggalPenerimaan' => 'nullable|date',
             ]);
-            $validatedData['nomorInventaris'] = 'RPJ/'.$request->barang_id . '/' . $namaRuangan . '/' . date('YmdHis');
-            $validatedData['ruangan_id'] = $ruangan_id;
-            $validatedData['user_id'] = auth()->user()->idUser;
-          
-            StockBarang::create($validatedData);
 
-            return redirect()->route('inventory.index')->with('success', 'Data inventory berhasil disimpan!');
+            $jumlah = (int) $validatedData['jumlah'];
+            $baseNomor = 'RPJ/' . $request->barang_id . '/' . $namaRuangan . '/' . date('YmdHis');
+            $unitData = collect($validatedData)->except('jumlah')->toArray();
+            $unitData['ruangan_id'] = $ruangan_id;
+            $unitData['user_id'] = auth()->user()->idUser;
+            $unitData['jumlah'] = 1;
+
+            for ($i = 1; $i <= $jumlah; $i++) {
+                $unitData['nomorInventaris'] = StockBarang::nomorUnit($baseNomor, $i);
+                StockBarang::create($unitData);
+            }
+
+            return redirect()->route('inventory.index')->with('success', $jumlah . ' unit inventory berhasil disimpan.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage())->withInput();
         }
-        }else{
-            return redirect()->back()->with('error', 'Barang sudah ada di ruangan ini silahkan update jumlahnya!');
-        }
-      
-
-      
-
-
-
     }
 
     /**
@@ -116,13 +111,13 @@ class InventoryController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+        public function update(Request $request, $id)
     {
         try {
             $validatedData = $request->validate([
                 'barang_id' => 'required|integer',
                 'kondisi_id' => 'required|integer',
-                'jumlah' => 'required|integer',
+                'jumlah' => 'required|integer|min:1|max:1',
                 'harga' => 'required|integer',
                 'keterangan' => 'nullable|string|max:255',
                 'tanggalPembelian' => 'nullable|date',

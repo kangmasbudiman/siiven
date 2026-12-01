@@ -58,7 +58,9 @@ class HomeController extends Controller
 
 		// Ruangan stok menipis
 		$stokMenipis = StockBarang::with('ruangan', 'barang')
-			->where('jumlah', '<=', 5)
+			->select('barang_id', 'ruangan_id', DB::raw('COUNT(*) as jumlah'))
+			->groupBy('barang_id', 'ruangan_id')
+			->havingRaw('COUNT(*) <= 5')
 			->orderBy('jumlah')
 			->limit(10)
 			->get();

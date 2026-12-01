@@ -22,6 +22,7 @@ class PerawatanBarang extends Model
         'foto_sebelum',
         'foto_sesudah',
         'ttd_teknisi',
+        'kondisi_id',
     ];
 
     protected $casts = [
@@ -50,6 +51,11 @@ class PerawatanBarang extends Model
     public function teknisi()
     {
         return $this->belongsTo(User::class, 'teknisi_id', 'idUser');
+    }
+
+    public function kondisi()
+    {
+        return $this->belongsTo(Kondisis::class, 'kondisi_id');
     }
 
     public function getJenisLabelAttribute(): string

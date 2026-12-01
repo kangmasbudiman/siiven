@@ -17,6 +17,13 @@ class PublicPerawatanController extends Controller
                 ->where('nomorInventaris', $code)
                 ->first();
 
+            if (!$stock) {
+                $stock = StockBarang::with(['barang', 'ruangan', 'kondisi'])
+                    ->where('nomorInventaris', 'like', $code . '-%')
+                    ->orderBy('id')
+                    ->first();
+            }
+
             if ($stock) {
                 return redirect()->route('public.perawatan.show', $stock->id);
             }
@@ -39,6 +46,13 @@ class PublicPerawatanController extends Controller
         $stock = StockBarang::with(['barang', 'ruangan'])
             ->where('nomorInventaris', $code)
             ->first();
+
+        if (!$stock) {
+            $stock = StockBarang::with(['barang', 'ruangan'])
+                ->where('nomorInventaris', 'like', $code . '-%')
+                ->orderBy('id')
+                ->first();
+        }
 
         if (!$stock) {
             return redirect()->route('public.perawatan.scan')

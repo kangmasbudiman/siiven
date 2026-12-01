@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function ()
 							{
 								Route::get('/', 'RuanganController@index')->name('index');
 								Route::post('/store', 'RuanganController@store')->name('store');
+								Route::get('/barcode-batch', 'RuanganController@printBarcodeBatch')->name('barcode.batch');
 								Route::get('/{id}/barcode', 'RuanganController@printBarcode')->name('barcode');
 								Route::put('/{id}', 'RuanganController@update')->name('update');
 								Route::delete('/{ruangan}/destroy', 'RuanganController@destroy')->name('destroy');

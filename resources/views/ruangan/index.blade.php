@@ -11,10 +11,15 @@
                         <h4 class="card-title mb-0">
                             <i class="fas fa-university me-2"></i> Data Ruangan
                         </h4>
-                        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal"
-                            data-bs-target="#createRuanganModal">
-                            <i class="fas fa-plus me-1"></i> Tambah Ruangan
-                        </button>
+                        <div>
+                            <a href="{{ route('ruangan.barcode.batch') }}" class="btn btn-secondary btn-sm me-1" target="_blank">
+                                <i class="fas fa-qrcode me-1"></i> Cetak Semua Barcode
+                            </a>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#createRuanganModal">
+                                <i class="fas fa-plus me-1"></i> Tambah Ruangan
+                            </button>
+                        </div>
 
 
                     </div>

@@ -148,4 +148,19 @@ class RuanganController extends Controller
         $ruangan = Ruangan::findOrFail($id);
         return view('ruangan.print_barcode', compact('ruangan'));
     }
+
+    public function printBarcodeBatch(Request $request)
+    {
+        $query = Ruangan::query()->orderBy('nama_ruangan');
+        if ($request->filled('gedung')) {
+            $query->where('gedung', $request->gedung);
+        }
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->is_active);
+        }
+        $ruangans = $query->get();
+        $gedungs = Ruangan::select('gedung')->whereNotNull('gedung')->where('gedung', '!=', '')->distinct()->orderBy('gedung')->pluck('gedung');
+
+        return view('ruangan.print_barcode_batch', compact('ruangans', 'gedungs'));
+    }
 }
